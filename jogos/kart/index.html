@@ -1473,10 +1473,24 @@ requestAnimationFrame(frame);
 (function(){
   var sa = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   if(!sa) return;
+  function stop(e){ e.stopPropagation(); }
   function add(){
-    var a=document.createElement('a'); a.href='../../'; a.setAttribute('aria-label','Voltar ao fliperama'); a.textContent='⌂';
-    a.style.cssText='position:fixed;z-index:2147483647;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));width:34px;height:34px;border-radius:50%;background:rgba(20,10,40,.55);border:2px solid rgba(255,255,255,.7);color:#fff;font:700 18px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none;opacity:.75;-webkit-tap-highlight-color:transparent';
-    document.body.appendChild(a);
+    var b=document.createElement('button'); b.setAttribute('aria-label','Voltar ao fliperama'); b.textContent='⌂';
+    b.style.cssText='position:fixed;z-index:2147483646;left:calc(6px + env(safe-area-inset-left));top:calc(4px + env(safe-area-inset-top));width:32px;height:32px;padding:0;border-radius:50%;background:rgba(20,10,40,.55);border:2px solid rgba(255,255,255,.7);color:#fff;font:700 17px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;opacity:.7;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent';
+    var m=document.createElement('div');
+    m.style.cssText='position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;background:rgba(10,5,25,.72);font-family:system-ui,sans-serif';
+    m.innerHTML='<div style="background:#1a1042;border:3px solid #36f1ff;border-radius:18px;padding:22px 20px;text-align:center;color:#fff;max-width:300px;box-shadow:0 0 24px rgba(54,241,255,.5)">'
+      +'<div style="font:800 19px system-ui,sans-serif;margin-bottom:6px">Voltar ao fliperama?</div>'
+      +'<div style="font:500 14px system-ui,sans-serif;opacity:.8;margin-bottom:18px">Seu progresso fica salvo.</div>'
+      +'<div style="display:flex;gap:12px;justify-content:center">'
+      +'<button data-a="no" style="font:800 16px system-ui,sans-serif;padding:13px 20px;border-radius:999px;border:0;background:#ffc93c;color:#6a3a00;box-shadow:0 4px 0 rgba(140,90,0,.6)">Continuar jogando</button>'
+      +'<button data-a="yes" style="font:800 16px system-ui,sans-serif;padding:13px 18px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff">Sair</button>'
+      +'</div></div>';
+    ['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'].forEach(function(t){ b.addEventListener(t,stop); m.addEventListener(t,stop); });
+    b.addEventListener('click',function(){ m.style.display='flex'; });
+    m.addEventListener('click',function(e){ var a=e.target.getAttribute&&e.target.getAttribute('data-a');
+      if(a==='yes') location.href='../../'; else if(a==='no'||e.target===m) m.style.display='none'; });
+    document.body.appendChild(b); document.body.appendChild(m);
   }
   if(document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();
