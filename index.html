@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Laura & Teodoro Arcade</title>
 <meta name="theme-color" content="#07031a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="L&amp;T Arcade">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -173,6 +180,24 @@ body::after{
 .bar i{display:block;height:100%;width:0;background:var(--lc,#fff)}
 #launch.go .bar i{width:100%;transition:width 1.1s steps(12)}
 
+
+/* Instalar app */
+.install{
+  font-family:inherit;font-size:10px;color:#1a0b3a;background:var(--yellow);border:0;
+  padding:10px 12px;border-radius:4px;cursor:pointer;box-shadow:0 4px 0 #8a5a00;display:none;
+  animation:pulse 1.2s infinite;
+}
+.install.show{display:inline-block}
+.install:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a00}
+.hudbtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#ios{cursor:default;gap:22px}
+#ios .box{max-width:420px;border:4px solid var(--cyan);border-radius:12px;padding:24px 20px;background:#120a2e;box-shadow:0 0 24px var(--cyan)}
+#ios h3{font-size:14px;color:var(--yellow);margin-bottom:20px;line-height:1.5}
+#ios ol{text-align:left;font-family:'VT323',monospace;font-size:24px;line-height:1.25;color:#fff;padding-left:28px}
+#ios li{margin-bottom:12px}
+#ios .ok{margin-top:10px;font-family:inherit;font-size:12px;background:var(--cyan);color:#000;border:0;padding:12px 18px;border-radius:4px;cursor:pointer;box-shadow:0 4px 0 #000}
+body.standalone .controls .coin{display:none}
+@media (max-width:600px){ .install{font-size:9px;padding:9px 10px} }
 @media (max-width:600px){
   .wrap{padding:14px 16px 130px}
   .hud{font-size:9px}
@@ -192,7 +217,10 @@ body::after{
     <div class="blk"><span class="lbl">1UP</span><span class="val" id="score">000000</span></div>
     <div class="blk"><span class="lbl">HI-SCORE</span><span class="val">999999</span></div>
     <div class="blk"><span class="lbl">CRÉDITOS</span><span class="val">99</span></div>
-    <button class="mute" id="mute" aria-label="Ligar ou desligar o som">♪ SOM: ON</button>
+    <div class="hudbtns">
+      <button class="install" id="install" aria-label="Instalar como aplicativo">📲 INSTALAR APP</button>
+      <button class="mute" id="mute" aria-label="Ligar ou desligar o som">♪ SOM: ON</button>
+    </div>
   </div>
 
   <header class="marquee">
@@ -215,6 +243,18 @@ body::after{
   <div class="logo">LAURA <span>&amp;</span> TEODORO<br>ARCADE</div>
   <div class="press blink">APERTE START</div>
   <small>TOQUE NA TELA OU APERTE QUALQUER TECLA</small>
+</div>
+
+<div class="overlay hide" id="ios">
+  <div class="box">
+    <h3>INSTALE NO SEU IPHONE</h3>
+    <ol>
+      <li>Toque em <b>Compartilhar</b> (o quadrado com a seta ↑) na barra do Safari</li>
+      <li>Escolha <b>Adicionar à Tela de Início</b></li>
+      <li>Toque em <b>Adicionar</b>. Pronto! 🎮</li>
+    </ol>
+    <button class="ok" id="iosok">ENTENDI!</button>
+  </div>
 </div>
 
 <div class="overlay hide" id="launch">
@@ -799,6 +839,36 @@ function loop(ms){
   score = (score + 7) % 1000000;
   scoreEl.textContent = String(score).padStart(6,'0');
 }
+
+/* ===================== APP (instalar na tela inicial) ===================== */
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if(isStandalone) document.body.classList.add('standalone');
+if('serviceWorker' in navigator && location.protocol === 'https:'){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+const installBtn = document.getElementById('install');
+const iosBox = document.getElementById('ios');
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault(); deferredPrompt = e;
+  if(!isStandalone) installBtn.classList.add('show');
+});
+if(isIOS && !isStandalone) installBtn.classList.add('show');
+installBtn.addEventListener('click', async e=>{
+  e.stopPropagation(); sfx.move();
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const r = await deferredPrompt.userChoice.catch(()=>null);
+    if(r && r.outcome==='accepted'){ installBtn.classList.remove('show'); sfx.start(); }
+    deferredPrompt = null;
+  } else if(isIOS){
+    iosBox.classList.remove('hide');
+  }
+});
+document.getElementById('iosok').addEventListener('click', e=>{ e.stopPropagation(); iosBox.classList.add('hide'); });
+window.addEventListener('appinstalled', ()=>{ installBtn.classList.remove('show'); });
+
 select(sel, true);
 requestAnimationFrame(loop);
 </script>
