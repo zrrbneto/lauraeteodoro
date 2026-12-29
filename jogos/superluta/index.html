@@ -120,7 +120,8 @@ h3{font:400 clamp(26px,7vw,40px) Bungee,Impact,sans-serif;color:var(--yel);text-
       <h2>Laura &amp; Teodoro</h2><p class="sub" style="margin-top:4px">a Super Bailarina e o Karateca Campeão</p>
     </div>
     <p class="sub">Os vilões bagunceiros invadiram tudo. Só dois heróis podem salvar o dia!</p>
-    <button class="big" data-go="select">Jogar</button>
+    <button class="big" data-go="continue" id="contBtn" style="display:none">Continuar</button>
+    <button class="big" data-go="select" id="newBtn">Jogar</button>
     <p class="hint" id="kbHint">Teclado: setas movem e pulam · J soco · K chute · L especial · I parceiro · P pausa</p>
   </section>
   <section class="screen" id="sSelect">
@@ -1212,7 +1213,14 @@ function demoStep(){
 
 /* ---------- telas ---------- */
 function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#hudBtns').classList.toggle('off',!!id||mode!=='fight')}
-function goTitle(){mode='menu';P1=EN=null;assist=null;projs=[];parts=[];pops=[];demoStart();show('sTitle');music('horta')}
+const SL_KEY='sl_save';
+function slLoad(){try{const v=JSON.parse(localStorage.getItem(SL_KEY)||'null');if(v&&HEROES[v.hero]&&v.stage>=0&&v.stage<ENEMIES.length)return v}catch(e){}return null}
+function slSave(){try{localStorage.setItem(SL_KEY,JSON.stringify({hero:heroKey,stage:stageIdx}))}catch(e){}}
+function slClear(){try{localStorage.removeItem(SL_KEY)}catch(e){}}
+function refreshCont(){const v=slLoad(),b=$('#contBtn'),n=$('#newBtn');if(!b)return;
+  if(v){b.style.display='';b.textContent='Continuar · Luta '+(v.stage+1)+' de '+ENEMIES.length;n.textContent='Novo jogo'}
+  else{b.style.display='none';n.textContent='Jogar'}}
+function goTitle(){refreshCont();mode='menu';P1=EN=null;assist=null;projs=[];parts=[];pops=[];demoStart();show('sTitle');music('horta')}
 function enemyPortrait(def){
   const c=document.createElement('canvas');c.width=360;c.height=360;const old=g;
   const cg=c.getContext('2d');g2swap(cg,()=>{cg.translate(170,300);cg.scale(1.35,1.35);headOnly=true;DRAW[def.key]({state:'atk',def},{hx:0,hy:0,shx:0,shy:0,L:DL,p:newPose()});headOnly=false});
@@ -1223,7 +1231,7 @@ function goVS(){
   const e=ENEMIES[stageIdx],h=HEROES[heroKey];
   $('#vsStage').textContent='Luta '+(stageIdx+1)+' de '+ENEMIES.length+(stageIdx===ENEMIES.length-1?' · Chefão final':'');
   $('#vsH').src=FACES[h.faces.atk];$('#vsHN').textContent=h.name;$('#vsE').src=enemyPortrait(e);$('#vsEN').textContent=e.name;$('#vsET').textContent=e.tag;
-  mode='vs';show('sVS');sfx('select');
+  mode='vs';slSave();show('sVS');sfx('select');
 }
 function startFight(){
   const e=ENEMIES[stageIdx];DIFF={aggr:Math.min(1.5,.85+stageIdx*.11),block:Math.min(1.7,.75+stageIdx*.15),dmg:Math.min(1.3,.8+stageIdx*.08),think:Math.max(.55,1-stageIdx*.07)};
@@ -1234,10 +1242,10 @@ function startFight(){
 function endFight(won){
   mode='result';const h=HEROES[heroKey],pt=HEROES[partnerKey],box=$('#rImgs');box.innerHTML='';
   const add=src=>{const i=new Image();i.src=src;i.className='sticker';i.alt='';box.appendChild(i)};
-  if(won&&stageIdx===ENEMIES.length-1){
+  if(won&&stageIdx===ENEMIES.length-1){slClear();
     add(FACES.laura_win);add(FACES.teodoro_win);$('#rTitle').textContent='Vocês salvaram o dia!';
     $('#rText').textContent='Laura e Teodoro venceram o Dragão Faísca e todos os vilões bagunceiros. Campeões!';$('#rBtn').textContent='Jogar de novo';$('#rBtn').dataset.go='restart';
-  }else if(won){
+  }else if(won){try{localStorage.setItem(SL_KEY,JSON.stringify({hero:heroKey,stage:stageIdx+1}))}catch(e){}
     add(FACES[h.faces.win]);$('#rTitle').textContent='Vitória!';$('#rText').textContent=ENEMIES[stageIdx].name+' foi pro chão. Próximo vilão te espera!';
     $('#rBtn').textContent='Próxima luta';$('#rBtn').dataset.go='next';
   }else{
@@ -1251,6 +1259,7 @@ function go(k){
   if(k==='select'){mode='select';show('sSelect')}
   else if(k==='fight')startFight();
   else if(k==='next'){stageIdx++;goVS()}
+  else if(k==='continue'){const v=slLoad();if(v){heroKey=v.hero;partnerKey=heroKey==='laura'?'teodoro':'laura';stageIdx=v.stage;goVS()}else{mode='select';show('sSelect')}}
   else if(k==='retry')goVS();
   else if(k==='restart'){stageIdx=0;show('sSelect');mode='select'}
   else if(k==='title')goTitle();
