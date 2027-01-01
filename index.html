@@ -333,6 +333,16 @@ const GAMES = [
     thumb: 'aviao',
     chips: ['5 MISSÕES', 'CHEFES', 'HANGAR'],
     novo: true
+  },
+  {
+    titulo: 'Quintal Turbo',
+    tag: 'CARRINHO · 4 CENÁRIOS',
+    descricao: 'Puxe o estilingue e veja até onde o carrinho vai num mundo gigante!',
+    url: 'jogos/quintal/',
+    cor: '#ff9a3d',
+    thumb: 'quintal',
+    chips: ['3D', 'RAMPAS', 'MELHORIAS'],
+    novo: true
   }
 ];
 const SLOTS_EM_BREVE = 1; // quantos cards "EM BREVE" aparecem no fim
@@ -679,6 +689,34 @@ const THUMBS = {
     const e=(t%1.8); if(e<.4){ star(ctx,98,26,6+e*26,'#ff7a2e'); star(ctx,98,26,3+e*15,'#fff3a0'); }
     aviao(xl,yl,'#ff6fb5','#ffffff','#fff3fa'); aviao(xt,yt,'#2f8cff','#ffd23f','#eaf4ff');
     sprite(ctx,SPR.laura.slice(0,6),xl-8+.5,yl-7,2); sprite(ctx,SPR.teo.slice(0,6),xt-8+.5,yt-7,2);
+  },
+  quintal(ctx,t){
+    const hz=44, g=ctx.createLinearGradient(0,0,0,hz); g.addColorStop(0,'#1578e6'); g.addColorStop(1,'#a8dcf5');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    for(let i=0;i<3;i++){ const x=((i*80-t*4)%(W+40)+W+40)%(W+40)-30; rect(ctx,x,6+i*7,24,3,'#ffffffaa'); rect(ctx,x+6,3+i*7,12,3,'#ffffffaa'); }
+    // Casa da Vovó ao fundo
+    rect(ctx,78,30,36,16,'#fff0cf'); rect(ctx,89,35,14,11,'#8fcbe8');
+    ctx.fillStyle='#c9492c'; ctx.beginPath(); ctx.moveTo(73,31); ctx.lineTo(96,18); ctx.lineTo(119,31); ctx.fill();
+    // vale de terra com paredões
+    for(let y=hz;y<H;y++){ const d=Math.sqrt((y-hz)/(H-hz)), on=Math.floor(d*12-t*5)%2===0; rect(ctx,0,y,W,1,on?'#ef8d3d':'#e9853a'); }
+    [-1,1].forEach(s=>{ for(let x=0;x<W/2;x+=2){ const k=x/(W/2), top=hz-Math.pow(k,1.8)*34, bot=hz+Math.pow(k,1.25)*44;
+      const X=s<0?96-x-2:96+x; rect(ctx,X,top,2,bot-top,(x>>2)%3?'#b8552a':'#a84b24'); rect(ctx,X,bot-3,2,3,'#d06f33');
+      if(k>.25&&(x*7)%5<3) rect(ctx,X,top-3-(x*13%7)*k*2,1+k,5+(x*13%7)*k*2,x%4?'#4f9a30':'#74b843'); } });
+    // objetos gigantes: abóbora, cogumelo
+    ctx.fillStyle='#f27a1c'; [[16,20],[24,20],[20,20]].forEach(([x,y])=>{ ctx.beginPath(); ctx.ellipse(x,y,9,11,0,0,7); ctx.fill(); }); rect(ctx,18,6,4,5,'#4f8a2c');
+    rect(ctx,168,20,8,14,'#fff0d2'); ctx.fillStyle='#e8573a'; ctx.beginPath(); ctx.arc(172,22,15,Math.PI,0); ctx.fill(); [[163,16],[172,11],[180,17]].forEach(([x,y])=>rect(ctx,x,y,3,3,'#fff6df'));
+    // rampa de turbo e moedas vindo
+    const d=(t*.42)%1, q=d*d, y=hz+(H-hz)*q, w=5+44*q, x=96+34*q;
+    rect(ctx,x-w/2,y-w*.3,w,w*.42,'#c98243'); for(let i=0;i<3;i++) rect(ctx,x-w*.4,y-w*.26+i*w*.13,w*.8,w*.07,(Math.floor(t*8)+i)%2?'#ffe23a':'#fff6b0');
+    for(let k=0;k<4;k++){ const e=(k*.25+t*.42+.12)%1; coin(ctx,96-44*e*e,hz+(H-hz)*e*e-3,t+k*.4,1+5*e*e); }
+    // kart de costas: Laura e Teodoro se revezam
+    const b=Math.floor(t*12)%2, kx=82+Math.sin(t*1.3)*16, ky=66;
+    for(let i=0;i<9;i++){ rect(ctx,kx-4,ky+31+i*3,6,2,'#8a4a20'); rect(ctx,kx+26,ky+31+i*3,6,2,'#8a4a20'); }
+    const rosa=Math.floor(t/3)%2===0, r=SPR.back.slice(0,9).map((l,i)=>i>5&&rosa?l.replace(/t/g,'p'):rosa&&i>2?l.replace(/s/g,'h'):l);
+    sprite(ctx,r,kx+6,ky-4+b,2); if(rosa){ rect(ctx,kx+15,ky-6+b,3,4,'#ffd23f'); rect(ctx,kx+20,ky-6+b,3,4,'#ffd23f'); }
+    rect(ctx,kx,ky+14+b,28,9,'#ff8a1f'); rect(ctx,kx+3,ky+12+b,22,3,'#ffb05a'); rect(ctx,kx-2,ky+22+b,32,4,'#fff1d0');
+    rect(ctx,kx-6,ky+14,8,17,'#26201e'); rect(ctx,kx+26,ky+14,8,17,'#26201e'); rect(ctx,kx+27,ky-8+b,1,20,'#26201e'); rect(ctx,kx+26,ky-10+b,3,3,'#ffd23f');
+    for(let k=0;k<4;k++){ const e=(t*2+k*.25)%1; ctx.globalAlpha=1-e; rect(ctx,kx-6+(k%2)*32-e*3,ky+28-e*10,3+e*5,3+e*5,'#f6c894'); } ctx.globalAlpha=1;
   },
   embreve(ctx,t,img){
     if(!img) img = ctx.createImageData(96,54);
