@@ -13,8 +13,11 @@
 <style>
 :root{--navy:#071c3a;--cream:#fff3d6;--coral:#ff5a36;--gold:#ffc832;--teal:#19c5b4}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{height:var(--h,100%);overflow:hidden;background:#071c3a}
-body{color-scheme:dark;margin:0;background:radial-gradient(circle at 50% 40%,#12539a,var(--navy) 75%);color:var(--cream);font:700 16px/1.4 "Exo 2",system-ui,sans-serif;overflow:hidden;position:absolute;top:0;left:0;right:0;height:var(--h,100%);user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+html{height:100%;overflow:hidden;background:#071c3a}
+/* iOS 26 (WebKit 301108): no app instalado, 100% e 100dvh saem mais baixos que a tela e sobra uma faixa no rodapé. 100lvh dá a altura real,
+   e a página precisa poder passar da altura informada para o iPhone liberar o resto da tela: por isso overflow visível. */
+html.app,html.app body{height:100vh;height:100lvh;overflow:visible}
+body{color-scheme:dark;margin:0;background:radial-gradient(circle at 50% 40%,#12539a,var(--navy) 75%);color:var(--cream);font:700 16px/1.4 "Exo 2",system-ui,sans-serif;overflow:hidden;position:absolute;top:0;left:0;right:0;height:100%;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 h1,h2,.f{font-family:"Russo One","Exo 2",sans-serif;font-weight:400}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -28,16 +31,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .big:disabled,.sec:disabled{opacity:.45}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>
-// No app instalado do iPhone a página fica mais baixa que a tela (sobra uma faixa no rodapé): usa a altura real do aparelho.
-function fit(){
-  const el=document.documentElement,w=innerWidth,h=innerHeight,lo=Math.min(screen.width,screen.height),hi=Math.max(screen.width,screen.height);
-  const full=w<=h?(w===lo?hi:0):(w===hi?lo:0);
-  if(navigator.standalone===true&&full>h&&full-h<=130)el.style.setProperty('--h',full+'px');
-  else if(!(navigator.standalone===true&&full&&full<=h+130&&el.style.getPropertyValue('--h')===full+'px'))el.style.removeProperty('--h');
-}
-fit();for(const e of['resize','orientationchange','pageshow'])addEventListener(e,()=>{fit();setTimeout(fit,350)});
-</script>
+<script>if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('app')</script>
 </head>
 <body>
 <div id="stage">
@@ -70,6 +64,7 @@ fit();for(const e of['resize','orientationchange','pageshow'])addEventListener(e
     <button class="big" id="bcont" hidden>Continuar missão</button>
     <button class="big" id="bgo">Decolar</button>
     <div class="row"><button class="sec" id="bnew" hidden>Do início</button><button class="sec" id="bhang">Hangar</button><button class="sec" id="bsnd">Som: sim</button></div>
+    <small style="font-size:13px;opacity:.7;line-height:1">versão 4</small>
   </div>
 </section>
 
@@ -425,7 +420,6 @@ addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key
 addEventListener('keyup',e=>{keys[e.key.length==1?e.key.toLowerCase():e.key]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(AC)AC.suspend()}else if(S.sound&&AC)AC.resume().catch(()=>{})});
 let last=0;function loop(n){const dt=Math.min(.034,Math.max(.001,(n-last)/1000));last=n;if(mode=='play')step(dt);else if(mode=='menu')time+=dt;if(mode!='pause')draw();requestAnimationFrame(loop)}
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)document.body.classList.add('app');
 document.addEventListener('click',e=>{if(e.target.getAttribute&&e.target.getAttribute('aria-label')=='Voltar ao fliperama')pause()},true); // botão ⌂ do fliperama pausa o jogo
 window.claude?.hot?.snapshot?.(()=>{keepRun();return{S}});
 const boot=d=>{if(d&&d.S)S={...S,...d.S};sel=S.run?S.run.st:S.open-1;menu()};
