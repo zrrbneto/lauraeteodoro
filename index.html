@@ -343,6 +343,16 @@ const GAMES = [
     thumb: 'quintal',
     chips: ['3D', 'RAMPAS', 'MELHORIAS'],
     novo: true
+  },
+  {
+    titulo: 'Rio Radical',
+    tag: 'SURFE NA SELVA · 5 MUNDOS',
+    descricao: 'Surfe no rio, salte das cachoeiras e voe de asa-delta pela selva!',
+    url: 'jogos/rio/',
+    cor: '#2fe0b0',
+    thumb: 'rio',
+    chips: ['3D', 'ASA-DELTA', 'LOJA'],
+    novo: true
   }
 ];
 const SLOTS_EM_BREVE = 1; // quantos cards "EM BREVE" aparecem no fim
@@ -717,6 +727,33 @@ const THUMBS = {
     rect(ctx,kx,ky+14+b,28,9,'#ff8a1f'); rect(ctx,kx+3,ky+12+b,22,3,'#ffb05a'); rect(ctx,kx-2,ky+22+b,32,4,'#fff1d0');
     rect(ctx,kx-6,ky+14,8,17,'#26201e'); rect(ctx,kx+26,ky+14,8,17,'#26201e'); rect(ctx,kx+27,ky-8+b,1,20,'#26201e'); rect(ctx,kx+26,ky-10+b,3,3,'#ffd23f');
     for(let k=0;k<4;k++){ const e=(t*2+k*.25)%1; ctx.globalAlpha=1-e; rect(ctx,kx-6+(k%2)*32-e*3,ky+28-e*10,3+e*5,3+e*5,'#f6c894'); } ctx.globalAlpha=1;
+  },
+  rio(ctx,t){
+    const hz=40, g=ctx.createLinearGradient(0,0,0,hz); g.addColorStop(0,'#6f97a3'); g.addColorStop(1,'#d4eadb');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // mata ao fundo
+    for(let i=0;i<14;i++){ const x=i*15, far=Math.abs(x-96)<22; ctx.fillStyle=far?'#a9cdb0':i%2?'#3f8a4a':'#2f7440'; ctx.beginPath(); ctx.arc(x,hz-(far?6:12+(i*7)%9),far?9:15,0,7); ctx.fill(); }
+    // rio em perspectiva
+    for(let y=hz;y<H;y++){ const q=(y-hz)/(H-hz), w=14+q*78, on=Math.floor(Math.sqrt(q)*16-t*7); rect(ctx,0,y,W,1,y%3?'#3d6b2f':'#4a7d38');
+      rect(ctx,96-w-3-q*4,y,w*2+6+q*8,1,'#6b4a30'); rect(ctx,96-w,y,w*2,1,on%4===0?'#3f8f84':'#2a6f66'); if(on%4===0) rect(ctx,96-w*.18,y,w*.36,1,'#bfeadf'); }
+    // cascatas nas margens
+    [[22,46],[160,46]].forEach(([x,y],n)=>{ rect(ctx,x-3,y-14,16,26,'#59605a'); rect(ctx,x,y-12,10,26,'#dff7f5'); for(let k=0;k<5;k++) rect(ctx,x+k*2,y-12+((t*40+k*9+n*5)%22),1,5,'#9fd8d8'); });
+    // troncos gigantes, samambaias
+    [-1,1].forEach(s=>{ const x=s<0?0:168; rect(ctx,x,0,24,80,'#7a5a3c'); for(let k=0;k<5;k++) rect(ctx,x+2+k*5,0,1,80,'#5b4029'); rect(ctx,x-3,72,30,14,'#6d8f3a');
+      for(let k=0;k<6;k++) rect(ctx,x+(k*9)%22,(k*17)%70,3,6,'#4f9a3a');
+      for(let k=-3;k<=3;k++){ ctx.strokeStyle=k%2?'#5fb04a':'#3f8a3a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x+12,106); ctx.quadraticCurveTo(x+12+k*6,80,x+12+k*10,90); ctx.stroke(); } });
+    // pedra chegando e moedas
+    const e=(t*.4)%1, q=e*e, ry=hz+q*70, rx=96-46*q; ctx.fillStyle='#7d857f'; ctx.beginPath(); ctx.ellipse(rx,ry,2+11*q,2+9*q,0,Math.PI,0); ctx.fill(); rect(ctx,rx-3-10*q,ry-1,6+20*q,1+q*2,'#ffffff');
+    for(let k=0;k<4;k++){ const a=(k*.25+t*.4)%1; coin(ctx,96+34*a*a,hz+62*a*a,t+k*.4,1+4*a*a); }
+    // Laura surfa, Teodoro voa (e trocam)
+    const troca=Math.floor(t/4)%2, back=SPR.back.slice(0,9), lau=back.map((l,i)=>i>5?l.replace(/t/g,'p'):i>2?l.replace(/s/g,'h'):l);
+    const sx=70+Math.sin(t*1.5)*14, sy=66+Math.sin(t*4);
+    for(let k=0;k<13;k++){ rect(ctx,sx+6-k*.9,sy+24+k*2,3,2,'#fff'); rect(ctx,sx+9+k*.9,sy+24+k*2,3,2,'#fff'); rect(ctx,sx+8,sy+24+k*2,3,2,'#bfeadf'); }
+    ctx.fillStyle='#ff4f6d'; ctx.beginPath(); ctx.ellipse(sx+9,sy+20,6,9,0,0,7); ctx.fill(); rect(ctx,sx+8,sy+12,2,16,'#ffd23f');
+    sprite(ctx,troca?back:lau,sx+1,sy-1,2); if(!troca){ rect(ctx,sx+6,sy-3,3,3,'#ffd23f'); rect(ctx,sx+10,sy-3,3,3,'#ffd23f'); }
+    const ax=122+Math.sin(t*1.1)*12, ay=24+Math.sin(t*1.7)*4;
+    ctx.fillStyle='#ffa726'; ctx.beginPath(); ctx.moveTo(ax,ay-10); ctx.lineTo(ax+27,ay+3); ctx.lineTo(ax,ay-1); ctx.lineTo(ax-27,ay+3); ctx.fill(); ctx.fillStyle='#ff6a1f'; ctx.beginPath(); ctx.moveTo(ax+14,ay-3); ctx.lineTo(ax+27,ay+3); ctx.lineTo(ax+12,ay+1); ctx.moveTo(ax-14,ay-3); ctx.lineTo(ax-27,ay+3); ctx.lineTo(ax-12,ay+1); ctx.fill();
+    sprite(ctx,troca?lau:back,ax-8,ay+1,2);
   },
   embreve(ctx,t,img){
     if(!img) img = ctx.createImageData(96,54);
