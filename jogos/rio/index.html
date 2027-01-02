@@ -25,8 +25,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #b87708}
 .big.g{background:var(--leaf);color:#fff;box-shadow:0 6px 0 #146b30,inset 0 3px 0 #ffffff55}
 .pill{background:#0d2b26c4;border-radius:16px;min-height:48px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:17px}
+/* app instalado no iOS 26: a altura informada é menor que a tela e sobra uma faixa no rodapé; 100lvh + overflow visível ocupam tudo */
+html.app,html.app body{height:100vh;height:100lvh;overflow:visible}
+html.app body{position:absolute;top:0;left:0;right:0}html.app canvas,html.app .ui,html.app #fl{position:absolute;height:100vh;height:100lvh;bottom:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('app')</script>
 </head>
 <body>
 <canvas id="c" aria-label="Jogo Rio Radical"></canvas>
@@ -127,8 +131,8 @@ const ren=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'hig
 ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.12;
 const scene=new T.Scene,cam=new T.PerspectiveCamera(60,1,.3,420);scene.fog=new T.FogExp2(0xa8c6b2,.0088);
 let pr=min(devicePixelRatio||1,2);
-function size(){ren.setPixelRatio(pr);ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener('resize',size);size();
+let VW=1,VHT=1;function size(){const c=ren.domElement;VW=c.clientWidth||innerWidth;VHT=c.clientHeight||innerHeight;ren.setPixelRatio(pr);ren.setSize(VW,VHT,false);cam.aspect=VW/VHT;cam.updateProjectionMatrix()}
+addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,300));size();
 const hemi=new T.HemisphereLight(0xe8f4ff,0x31452c,1.55),sun=new T.DirectionalLight(0xfff0d0,1.5);sun.position.set(-.5,1,.35);scene.add(hemi,sun,sun.target);
 
 /* ---------- texturas desenhadas na hora ---------- */
@@ -493,10 +497,10 @@ function draw(dt){time.value+=dt;if(mode=='run'&&!paused){const n=max(1,Math.cei
  scene.fog.color.copy(nw.fog);U.fogC.value.copy(nw.fog);U.deep.value.copy(nw.deep);U.mist.value.copy(nw.mist);U.sky.value.copy(nw.sky);U.tree.value.copy(nw.deep).multiplyScalar(.45);const dens=segAt(g.d+40).w==2?.0062:.0082;U.fogD.value=scene.fog.density=damp(scene.fog.density,dens,1,dt);
  hemi.intensity=1.5*(1-dk*.35);sun.intensity=nw.sun*(1-dk*.45);hemi.color.copy(nw.sky).lerp(white,.72);
  // câmera
- const port=innerHeight>innerWidth;if(mode=='menu'){const d=g.d+(port?9.6:7),a=sin(t*.25)*1.2;cam.position.set(cx(d)+1+a,g.y+(port?3.1:2.6),-d);la.set(pl.position.x+(port?0:-1.6),g.y+(port?(S.run?.55:1.25):1.3),-g.d);cam.fov=port?50:42;cam.up.set(0,1,0)}
+ const port=VHT>VW;if(mode=='menu'){const d=g.d+(port?9.6:7),a=sin(t*.25)*1.2;cam.position.set(cx(d)+1+a,g.y+(port?3.1:2.6),-d);la.set(pl.position.x+(port?0:-1.6),g.y+(port?(S.run?.55:1.25):1.3),-g.d);cam.fov=port?50:42;cam.up.set(0,1,0)}
  else{const bk=(port?13:11.5)+g.gl*2.5+(g.turbo>0?1.5:0),cd=g.d-bk,low=wy(cd)+2.6,ty=max(g.y+(g.down?6.6:7.2)-g.gl*.8,low),lk=g.d+15;if(!cs)cs={y:ty,l:g.y,u:g.u};cs.y=damp(cs.y,ty,g.air?7:5,dt);if(inTun(g.d-6,4))cs.y=min(cs.y,g.y+6.6);cs.u=damp(cs.u,g.u,9,dt);const gy=g.air?g.y-g.gl*5.5-max(0,-g.vy)*.1*(1-g.gl):mix(g.y,wy(g.d+26),.35);cs.l=damp(cs.l,gy,4,dt);shake=max(0,shake-dt*2.5);const sh=shake*shake*.5;
   cam.position.set(cx(cd)+cs.u*.82+(R()-.5)*sh,cs.y+(R()-.5)*sh,-cd);la.set(cx(lk)+cs.u*.62,cs.l-.4,-lk);const r=g.lean*.05*(1+g.gl);cam.up.set(sin(r),cos(r),0);g.fov=damp(g.fov,(port?61:50)+(g.turbo>0?12:0)+g.gl*3,4,dt);cam.fov=g.fov}
- cam.updateProjectionMatrix();cam.lookAt(la);sky.position.copy(cam.position);pUH.value=innerHeight*pr/(2*Math.tan(cam.fov*PI/360))*1;
+ cam.updateProjectionMatrix();cam.lookAt(la);sky.position.copy(cam.position);pUH.value=VHT*pr/(2*Math.tan(cam.fov*PI/360))*1;
  shG.visible=!g.down;const wv=surf()+max(0,wave(g.u,g.d,t)),hgt=max(0,g.y-wv);shG.position.set(pl.position.x,wv+.2,pl.position.z);shG.scale.setScalar(1+g.gl*.7);shG.material.opacity=sm(28,0,hgt)*.9;
  if(!paused){wake(dt);
   // névoa das cachoeiras e gêiseres
